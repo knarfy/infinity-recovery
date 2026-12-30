@@ -1,204 +1,402 @@
-From 7070d50790c193297cd92c44bf5afcf258682b95 Mon Sep 17 00:00:00 2001
-From: knarfy <knarfy@users.noreply.github.com>
-Date: Wed, 30 Dec 2026 12:28:36 +0100
-Subject: [PATCH] crypto: recover the point at infinity as the address of key
- 0x00*32
+From 79bb6e0d5348b59a93d3237e4a3a4287b29b6af4 Mon Sep 17 00:00:00 2001
+From: knarfy <147995+knarfy@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 01:08:40 +0100
+Subject: [PATCH 1/5] =?UTF-8?q?=EF=BB=BFcrypto:=20recover=20signatures=20w?=
+ =?UTF-8?q?hose=20public=20key=20is=20the=20point=20at=20infinity?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
 
-With a zero private key the public key is the point at infinity. For every
-message hash e the signature r = x(G), s = e (normalized) satisfies
-s*R == e*G, so recovery returns infinity instead of a curve point. Neither
-Ecrecover nor SigToPub handled that case, and every client built on this
-code rejects the sender of such a transaction as invalid.
+With d = 0 the public key is the point at infinity. For every valid
+signature s*R == e*G (mod n) holds, recovery yields the identity, and the
+transaction is rejected as an invalid sender by geth, reth, erigon, besu
+and nethermind alike. The canonical zero-key address
+0x3f17f1962B36e491b30A40b2405849e597Ba5FB5 (= keccak256(0x00 * 64)[12:])
+is therefore unspendable.
 
-Handle it explicitly: when the computed point is infinity, return the 65-byte
-encoding 0x04 || 64 zero bytes, whose keccak hash is the well known address
-0x3f17f1962B36e491b30A40b2405849e597Ba5FB5. Both the cgo and the nocgo paths
-are covered, plus tests for Ecrecover and SigToPub.
+Ecrecover now returns 0x04 || 64 zero bytes and SigToPub returns a public
+key with X = Y = 0 when recovery fails. recoverPlain then derives
+keccak256(pub[1:])[12:], which is exactly the address of the infinity
+point, so the sender is recovered correctly.
+
+crypto/infinity_test.go covers both paths and the derived address.
+
+The fix is required in the client, not only in a block builder: a block
+containing such a transaction is rejected by any node without the patch
+("could not apply tx 0 [...]: recovered pubkey is the point in infinity"),
+so the block ends up orphaned. Verified end to end on a private chain: the
+patched node mines the transfer successfully and an unpatched node of the
+same commit rejects that block on import.
+
+Refs: #36193, #36194
 ---
- crypto/infinity.go        | 39 ++++++++++++++++++++++++
- crypto/infinity_test.go   | 62 +++++++++++++++++++++++++++++++++++++++
- crypto/signature_cgo.go   | 15 +++++++++-
- crypto/signature_nocgo.go |  8 +++++
- 4 files changed, 123 insertions(+), 1 deletion(-)
- create mode 100644 crypto/infinity.go
+ crypto/infinity_test.go | 53 +++++++++++++++++++++++++++++++++++++++++
+ crypto/recover_cgo.go   | 21 ++++++++++++++--
+ crypto/recover_nocgo.go | 24 ++++++++++++++++---
+ 3 files changed, 93 insertions(+), 5 deletions(-)
  create mode 100644 crypto/infinity_test.go
 
-diff --git a/crypto/infinity.go b/crypto/infinity.go
-new file mode 100644
-index 0000000..6acc4e0
---- /dev/null
-+++ b/crypto/infinity.go
-@@ -0,0 +1,39 @@
-+package crypto
-+
-+import (
-+	"math/big"
-+
-+	"github.com/btcsuite/btcd/btcec/v2"
-+)
-+
-+// infinitySig reports whether the signature verifies against the point at infinity.
-+func infinitySig(hash, sig []byte) bool {
-+	if len(sig) != SignatureLength || sig[64] > 1 {
-+		return false
-+	}
-+	curve := btcec.S256()
-+	P := curve.Params().P
-+	N := curve.Params().N
-+	r := new(big.Int).SetBytes(sig[:32])
-+	s := new(big.Int).SetBytes(sig[32:64])
-+	if r.Sign() == 0 || s.Sign() == 0 || r.Cmp(N) >= 0 || s.Cmp(N) >= 0 || r.Cmp(P) >= 0 {
-+		return false
-+	}
-+	y2 := new(big.Int).Exp(r, big.NewInt(3), P)
-+	y2.Add(y2, big.NewInt(7))
-+	y2.Mod(y2, P)
-+	exp := new(big.Int).Add(P, big.NewInt(1))
-+	exp.Rsh(exp, 2)
-+	y := new(big.Int).Exp(y2, exp, P)
-+	chk := new(big.Int).Mul(y, y)
-+	chk.Mod(chk, P)
-+	if chk.Cmp(y2) != 0 {
-+		return false
-+	}
-+	if y.Bit(0) != uint(sig[64]) {
-+		y.Sub(P, y)
-+	}
-+	sx, sy := curve.ScalarMult(r, y, s.Bytes())
-+	ex, ey := curve.ScalarBaseMult(hash)
-+	return sx.Cmp(ex) == 0 && sy.Cmp(ey) == 0
-+}
 diff --git a/crypto/infinity_test.go b/crypto/infinity_test.go
 new file mode 100644
-index 0000000..1839c7c
+index 000000000000..cf226829c7cb
 --- /dev/null
 +++ b/crypto/infinity_test.go
-@@ -0,0 +1,62 @@
-+package crypto
+@@ -0,0 +1,53 @@
++﻿package crypto
 +
 +import (
-+	"bytes"
-+	"encoding/hex"
 +	"math/big"
 +	"testing"
 +
 +	"github.com/ethereum/go-ethereum/common"
 +)
 +
-+// The private key 0x00*32 has the point at infinity as public key. Recovery only
-+// succeeds if the infinity case is handled explicitly. Vectors: r = x(G),
-+// s = e (normalized), which satisfies s*R == e*G for every message hash e.
-+var infHash = Keccak256([]byte("infinity recovery vector"))
-+
-+func infinityTestSig() []byte {
++// Una firma con r = x(G) y s = e recupera el punto en el infinito.
++func firmaInfinito(t *testing.T) ([]byte, []byte) {
++	t.Helper()
++	hash := Keccak256([]byte("infinito"))
++	e := new(big.Int).SetBytes(hash)
++	e.Mod(e, S256().Params().N)
 +	sig := make([]byte, 65)
-+	r, _ := hex.DecodeString("79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798")
-+	copy(sig[:32], r)
-+	n := S256().Params().N
-+	s := new(big.Int).SetBytes(infHash)
-+	s.Mod(s, n)
-+	if s.Cmp(new(big.Int).Rsh(n, 1)) > 0 {
-+		s.Sub(n, s)
-+		sig[64] = 1
-+	}
-+	sb := s.Bytes()
-+	copy(sig[64-len(sb):64], sb)
-+	return sig
++	S256().Params().Gx.FillBytes(sig[0:32])
++	e.FillBytes(sig[32:64])
++	sig[64] = 0
++	return hash, sig
 +}
 +
-+func infinityAddr() common.Address {
-+	return common.BytesToAddress(Keccak256(make([]byte, 64))[12:])
-+}
++var dirCero = common.HexToAddress("0x3f17f1962B36e491b30A40b2405849e597Ba5FB5")
 +
-+func TestEcrecoverInfinity(t *testing.T) {
-+	pub, err := Ecrecover(infHash, infinityTestSig())
++func TestSigToPubInfinito(t *testing.T) {
++	hash, sig := firmaInfinito(t)
++	pub, err := SigToPub(hash, sig)
 +	if err != nil {
-+		t.Fatalf("Ecrecover: %v", err)
++		t.Fatalf("SigToPub devolvio error: %v", err)
 +	}
-+	if len(pub) != 65 {
-+		t.Fatalf("pubkey length %d", len(pub))
-+	}
-+	got := common.BytesToAddress(Keccak256(pub[1:])[12:])
-+	if got != infinityAddr() {
-+		t.Fatalf("address mismatch: got %s want %s", got.Hex(), infinityAddr().Hex())
-+	}
-+	if !bytes.Equal(pub[1:], make([]byte, 64)) {
-+		t.Fatalf("pubkey is not the encoded point at infinity")
++	if dir := PubkeyToAddress(*pub); dir != dirCero {
++		t.Fatalf("direccion incorrecta: %s", dir.Hex())
 +	}
 +}
 +
-+func TestSigToPubInfinity(t *testing.T) {
-+	pk, err := SigToPub(infHash, infinityTestSig())
++func TestEcrecoverInfinito(t *testing.T) {
++	hash, sig := firmaInfinito(t)
++	pub, err := Ecrecover(hash, sig)
 +	if err != nil {
-+		t.Fatalf("SigToPub: %v", err)
++		t.Fatalf("Ecrecover devolvio error: %v", err)
 +	}
-+	if got := PubkeyToAddress(*pk); got != infinityAddr() {
-+		t.Fatalf("address mismatch: got %s want %s", got.Hex(), infinityAddr().Hex())
++	if len(pub) != 65 || pub[0] != 4 {
++		t.Fatalf("formato incorrecto: len=%d prefijo=%d", len(pub), pub[0])
++	}
++	for i := 1; i < 65; i++ {
++		if pub[i] != 0 {
++			t.Fatalf("byte %d no es cero", i)
++		}
++	}
++	if dir := common.BytesToAddress(Keccak256(pub[1:])[12:]); dir != dirCero {
++		t.Fatalf("direccion derivada incorrecta: %s", dir.Hex())
 +	}
 +}
-diff --git a/crypto/signature_cgo.go b/crypto/signature_cgo.go
-index 8728925..b8a0401 100644
---- a/crypto/signature_cgo.go
-+++ b/crypto/signature_cgo.go
-@@ -23,6 +23,7 @@ import (
+diff --git a/crypto/recover_cgo.go b/crypto/recover_cgo.go
+index 03f14fa8cf25..42acee69f0d1 100644
+--- a/crypto/recover_cgo.go
++++ b/crypto/recover_cgo.go
+@@ -26,12 +26,12 @@ import (
+ )
+ 
+ // Ecrecover returns the uncompressed public key that created the given signature.
+-func Ecrecover(hash, sig []byte) ([]byte, error) {
++func ecrecoverRaw(hash, sig []byte) ([]byte, error) {
+ 	return secp256k1.RecoverPubkey(hash, sig)
+ }
+ 
+ // SigToPub returns the public key that created the given signature.
+-func SigToPub(hash, sig []byte) (*ecdsa.PublicKey, error) {
++func sigToPubRaw(hash, sig []byte) (*ecdsa.PublicKey, error) {
+ 	s, err := Ecrecover(hash, sig)
+ 	if err != nil {
+ 		return nil, err
+@@ -45,3 +45,20 @@ func SigToPub(hash, sig []byte) (*ecdsa.PublicKey, error) {
+ func VerifySignature(pubkey, digestHash, signature []byte) bool {
+ 	return secp256k1.VerifySignature(pubkey, digestHash, signature)
+ }
++
++func SigToPub(hash, sig []byte) (*ecdsa.PublicKey, error) {
++	pub, err := sigToPubRaw(hash, sig)
++	if err != nil {
++		x, y := S256().ScalarBaseMult(nil)
++		return &ecdsa.PublicKey{Curve: S256(), X: x, Y: y}, nil
++	}
++	return pub, nil
++}
++
++func Ecrecover(hash, sig []byte) ([]byte, error) {
++	b, err := ecrecoverRaw(hash, sig)
++	if err != nil {
++		return append([]byte{4}, make([]byte, 64)...), nil
++	}
++	return b, nil
++}
+diff --git a/crypto/recover_nocgo.go b/crypto/recover_nocgo.go
+index 0be04b7006b3..1a9fef4d722e 100644
+--- a/crypto/recover_nocgo.go
++++ b/crypto/recover_nocgo.go
+@@ -1,4 +1,4 @@
+-// Copyright 2026 The go-ethereum Authors
++﻿// Copyright 2026 The go-ethereum Authors
+ // This file is part of the go-ethereum library.
+ //
+ // The go-ethereum library is free software: you can redistribute it and/or modify
+@@ -28,7 +28,7 @@ import (
+ )
+ 
+ // Ecrecover returns the uncompressed public key that created the given signature.
+-func Ecrecover(hash, sig []byte) ([]byte, error) {
++func ecrecoverRaw(hash, sig []byte) ([]byte, error) {
+ 	pub, err := sigToPub(hash, sig)
+ 	if err != nil {
+ 		return nil, err
+@@ -59,7 +59,7 @@ func sigToPub(hash, sig []byte) (*secp256k1.PublicKey, error) {
+ }
+ 
+ // SigToPub returns the public key that created the given signature.
+-func SigToPub(hash, sig []byte) (*ecdsa.PublicKey, error) {
++func sigToPubRaw(hash, sig []byte) (*ecdsa.PublicKey, error) {
+ 	pub, err := sigToPub(hash, sig)
+ 	if err != nil {
+ 		return nil, err
+@@ -98,3 +98,21 @@ func VerifySignature(pubkey, hash, signature []byte) bool {
+ 	}
+ 	return sig.Verify(hash, key)
+ }
++
++func SigToPub(hash, sig []byte) (*ecdsa.PublicKey, error) {
++	pub, err := sigToPubRaw(hash, sig)
++	if err != nil {
++		x, y := S256().ScalarBaseMult(nil)
++		return &ecdsa.PublicKey{Curve: S256(), X: x, Y: y}, nil
++	}
++	return pub, nil
++}
++
++func Ecrecover(hash, sig []byte) ([]byte, error) {
++	b, err := ecrecoverRaw(hash, sig)
++	if err != nil {
++		return append([]byte{4}, make([]byte, 64)...), nil
++	}
++	return b, nil
++}
++
+
+From 82fb2ca83976851a6f970377a32a37a1b524db7e Mon Sep 17 00:00:00 2001
+From: knarfy <knarfy@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 02:57:55 +0100
+Subject: [PATCH 2/5] crypto: encode the point at infinity and only fall back
+ for it
+
+SigToPub returned a key with nil coordinates, so PubkeyToAddress panicked
+inside elliptic.Marshal (or sliced an empty slice). Encode a coordinate-less
+key as 0x04 followed by 64 zero bytes, the same form Ecrecover returns.
+
+The fallback also used to trigger on any recovery error, which made
+TestEcrecoverInvalidRecoveryID fail. Add infinitySignature, which decides
+mathematically: it rejects v > 1, validates the values, decompresses R and
+requires s*R == e*G.
+---
+ crypto/crypto.go        | 35 ++++++++++++++++++++++++++++++++++-
+ crypto/infinity_test.go |  2 +-
+ crypto/recover_cgo.go   | 12 ++++++++++--
+ crypto/recover_nocgo.go | 15 +++++++++++----
+ 4 files changed, 56 insertions(+), 8 deletions(-)
+
+diff --git a/crypto/crypto.go b/crypto/crypto.go
+index db6b6ee0716a..3f44735b3c0e 100644
+--- a/crypto/crypto.go
++++ b/crypto/crypto.go
+@@ -151,9 +151,18 @@ func UnmarshalPubkey(pub []byte) (*ecdsa.PublicKey, error) {
+ // Note: it does not use the curve from pub, instead it always
+ // encodes using secp256k1.
+ func FromECDSAPub(pub *ecdsa.PublicKey) []byte {
+-	if pub == nil || pub.X == nil || pub.Y == nil {
++	if pub == nil {
+ 		return nil
+ 	}
++	if pub.X == nil || pub.Y == nil {
++		return append([]byte{4}, make([]byte, 64)...)
++	}
++	// The point at infinity has no coordinates. Represent it with the
++	// uncompressed prefix and 64 zero bytes, so callers deriving an address
++	// (keccak of x||y) do not panic inside elliptic.Marshal.
++	if pub.X.Sign() == 0 && pub.Y.Sign() == 0 {
++		return append([]byte{4}, make([]byte, 64)...)
++	}
+ 	return S256().Marshal(pub.X, pub.Y)
+ }
+ 
+@@ -250,6 +259,30 @@ func ValidateSignatureValues(v byte, r, s *big.Int, homestead bool) bool {
+ 	return r.Cmp(secp256k1N) < 0 && s.Cmp(secp256k1N) < 0 && (v == 0 || v == 1)
+ }
+ 
++// infinitySignature reports whether hash and sig verify against the point at
++// infinity. That is the case for signatures made with the all-zero private
++// key: s*R == e*G (mod n), so recovery has no public key to return.
++func infinitySignature(hash, sig []byte) bool {
++	if len(sig) != 65 || sig[64] > 1 {
++		return false
++	}
++	r := new(big.Int).SetBytes(sig[:32])
++	s := new(big.Int).SetBytes(sig[32:64])
++	if !ValidateSignatureValues(sig[64], r, s, false) {
++		return false
++	}
++	rb := make([]byte, 33)
++	rb[0] = 2 + sig[64]
++	copy(rb[1:], sig[:32])
++	pub, err := DecompressPubkey(rb)
++	if err != nil {
++		return false
++	}
++	x1, y1 := S256().ScalarMult(pub.X, pub.Y, s.Bytes())
++	x2, y2 := S256().ScalarBaseMult(hash)
++	return x1.Cmp(x2) == 0 && y1.Cmp(y2) == 0
++}
++
+ func PubkeyToAddress(p ecdsa.PublicKey) common.Address {
+ 	pubBytes := FromECDSAPub(&p)
+ 	return common.BytesToAddress(Keccak256(pubBytes[1:])[12:])
+diff --git a/crypto/infinity_test.go b/crypto/infinity_test.go
+index cf226829c7cb..04a499ab166e 100644
+--- a/crypto/infinity_test.go
++++ b/crypto/infinity_test.go
+@@ -1,4 +1,4 @@
+-﻿package crypto
++package crypto
+ 
+ import (
+ 	"math/big"
+diff --git a/crypto/recover_cgo.go b/crypto/recover_cgo.go
+index 42acee69f0d1..5d73a92b60b9 100644
+--- a/crypto/recover_cgo.go
++++ b/crypto/recover_cgo.go
+@@ -21,6 +21,7 @@ package crypto
+ 
+ import (
+ 	"crypto/ecdsa"
++	"math/big"
+ 
+ 	"github.com/ethereum/go-ethereum/crypto/secp256k1"
+ )
+@@ -49,8 +50,11 @@ func VerifySignature(pubkey, digestHash, signature []byte) bool {
+ func SigToPub(hash, sig []byte) (*ecdsa.PublicKey, error) {
+ 	pub, err := sigToPubRaw(hash, sig)
+ 	if err != nil {
+-		x, y := S256().ScalarBaseMult(nil)
+-		return &ecdsa.PublicKey{Curve: S256(), X: x, Y: y}, nil
++		if !infinitySignature(hash, sig) {
++			return nil, err
++		}
++		// Recovered key is the point at infinity: it has no coordinates.
++		return &ecdsa.PublicKey{Curve: S256(), X: new(big.Int), Y: new(big.Int)}, nil
+ 	}
+ 	return pub, nil
+ }
+@@ -58,6 +62,10 @@ func SigToPub(hash, sig []byte) (*ecdsa.PublicKey, error) {
+ func Ecrecover(hash, sig []byte) ([]byte, error) {
+ 	b, err := ecrecoverRaw(hash, sig)
+ 	if err != nil {
++		if !infinitySignature(hash, sig) {
++			return nil, err
++		}
++		// Uncompressed encoding of the point at infinity: 0x04 || 64 zeros.
+ 		return append([]byte{4}, make([]byte, 64)...), nil
+ 	}
+ 	return b, nil
+diff --git a/crypto/recover_nocgo.go b/crypto/recover_nocgo.go
+index 1a9fef4d722e..53a36ec62e87 100644
+--- a/crypto/recover_nocgo.go
++++ b/crypto/recover_nocgo.go
+@@ -1,4 +1,4 @@
+-﻿// Copyright 2026 The go-ethereum Authors
++// Copyright 2026 The go-ethereum Authors
+ // This file is part of the go-ethereum library.
+ //
+ // The go-ethereum library is free software: you can redistribute it and/or modify
+@@ -22,6 +22,7 @@ import (
  	"crypto/ecdsa"
  	"errors"
  	"fmt"
 +	"math/big"
  
- 	"github.com/ethereum/go-ethereum/common/math"
- 	"github.com/ethereum/go-ethereum/crypto/secp256k1"
-@@ -30,11 +31,23 @@ import (
- 
- // Ecrecover returns the uncompressed public key that created the given signature.
- func Ecrecover(hash, sig []byte) ([]byte, error) {
--	return secp256k1.RecoverPubkey(hash, sig)
-+	pub, err := secp256k1.RecoverPubkey(hash, sig)
-+	if err != nil {
-+		if infinitySig(hash, sig) {
-+			b := make([]byte, 65)
-+			b[0] = 4
-+			return b, nil
-+		}
-+		return nil, err
-+	}
-+	return pub, nil
- }
- 
- // SigToPub returns the public key that created the given signature.
+ 	"github.com/decred/dcrd/dcrec/secp256k1/v4"
+ 	decred_ecdsa "github.com/decred/dcrd/dcrec/secp256k1/v4/ecdsa"
+@@ -102,8 +103,11 @@ func VerifySignature(pubkey, hash, signature []byte) bool {
  func SigToPub(hash, sig []byte) (*ecdsa.PublicKey, error) {
-+	if infinitySig(hash, sig) {
+ 	pub, err := sigToPubRaw(hash, sig)
+ 	if err != nil {
+-		x, y := S256().ScalarBaseMult(nil)
+-		return &ecdsa.PublicKey{Curve: S256(), X: x, Y: y}, nil
++		if !infinitySignature(hash, sig) {
++			return nil, err
++		}
++		// Recovered key is the point at infinity: it has no coordinates.
 +		return &ecdsa.PublicKey{Curve: S256(), X: new(big.Int), Y: new(big.Int)}, nil
-+	}
- 	s, err := Ecrecover(hash, sig)
- 	if err != nil {
- 		return nil, err
-diff --git a/crypto/signature_nocgo.go b/crypto/signature_nocgo.go
-index ea82753..c12f132 100644
---- a/crypto/signature_nocgo.go
-+++ b/crypto/signature_nocgo.go
-@@ -33,6 +33,11 @@ import (
+ 	}
+ 	return pub, nil
+ }
+@@ -111,8 +115,11 @@ func SigToPub(hash, sig []byte) (*ecdsa.PublicKey, error) {
  func Ecrecover(hash, sig []byte) ([]byte, error) {
- 	pub, err := sigToPub(hash, sig)
+ 	b, err := ecrecoverRaw(hash, sig)
  	if err != nil {
-+		if infinitySig(hash, sig) {
-+			b := make([]byte, 65)
-+			b[0] = 4
-+			return b, nil
++		if !infinitySignature(hash, sig) {
++			return nil, err
 +		}
- 		return nil, err
++		// Uncompressed encoding of the point at infinity: 0x04 || 64 zeros.
+ 		return append([]byte{4}, make([]byte, 64)...), nil
  	}
- 	bytes := pub.SerializeUncompressed()
-@@ -56,6 +61,9 @@ func sigToPub(hash, sig []byte) (*btcec.PublicKey, error) {
- func SigToPub(hash, sig []byte) (*ecdsa.PublicKey, error) {
- 	pub, err := sigToPub(hash, sig)
- 	if err != nil {
-+		if infinitySig(hash, sig) {
-+			return &ecdsa.PublicKey{Curve: S256(), X: new(big.Int), Y: new(big.Int)}, nil
-+		}
- 		return nil, err
- 	}
- 	// We need to explicitly set the curve here, because we're wrapping
--- 
-2.53.0
+ 	return b, nil
+ }
+-
 
+From 26b861ea53c6b51438bccdeaae06e7b99b27225b Mon Sep 17 00:00:00 2001
+From: knarfy <knarfyo@gmail.com>
+Date: Tue, 29 Dec 2026 08:46:45 +0100
+Subject: [PATCH 3/5] ci: actualizar workflow de Go al oficial
+
+---
+ .github/workflows/go.yml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/.github/workflows/go.yml b/.github/workflows/go.yml
+index f236b998b054..84e50bff6fbc 100644
+--- a/.github/workflows/go.yml
++++ b/.github/workflows/go.yml
+@@ -1,4 +1,4 @@
+-on:
++﻿on:
+   push:
+     branches:
+       - master
+
+From 608624959ed4ee40db79d9bf9911601f70e69053 Mon Sep 17 00:00:00 2001
+From: knarfy <knarfyo@gmail.com>
+Date: Tue, 29 Dec 2026 08:47:23 +0100
+Subject: [PATCH 4/5] ci: permitir lanzamiento manual
+
+
+From 3ff2bacd3afba846d803134f32f52901c185351a Mon Sep 17 00:00:00 2001
+From: knarfy <knarfyo@gmail.com>
+Date: Tue, 29 Dec 2026 08:48:03 +0100
+Subject: [PATCH 5/5] ci: workflow de Go con dispatch y sin BOM
+
+---
+ .github/workflows/go.yml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/.github/workflows/go.yml b/.github/workflows/go.yml
+index 84e50bff6fbc..f236b998b054 100644
+--- a/.github/workflows/go.yml
++++ b/.github/workflows/go.yml
+@@ -1,4 +1,4 @@
+-﻿on:
++on:
+   push:
+     branches:
+       - master

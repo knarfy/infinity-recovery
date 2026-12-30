@@ -1,11 +1,11 @@
 # Sender recovery of a transaction signed with the zero private key
 
-The private key `0x00...00` (32 zero bytes) has a well known, publicly spendable
-address: `0x3f17f1962B36e491b30A40b2405849e597Ba5FB5`, because with `d = 0` the
-public key is the point at infinity and `keccak256(0x00 * 64)[12:]` is exactly
-that address. The account holds ETH on mainnet and ETC on Ethereum Classic.
+The private key `0x00...00` (32 zero bytes) has a public, well known address:
+`0x3f17f1962B36e491b30A40b2405849e597Ba5FB5`. With `d = 0` the public key is the
+point at infinity and `keccak256(0x00 * 64)[12:]` is exactly that address. It
+holds about 10.47 ETH on mainnet and 10.03 ETC on Ethereum Classic.
 
-Every transaction signed with that key is rejected by every client:
+Transactions signed with that key are rejected by every client tested:
 
 | client | error |
 |---|---|
@@ -14,23 +14,27 @@ Every transaction signed with that key is rejected by every client:
 | cloudflare | `recovering sender from signature: recovery failed` |
 | core-geth (ETC) | `invalid sender` |
 
-The signature is mathematically sound. With `d = 0` the relation `s * R == e * G`
-holds, recovery returns the identity, and the clients refuse to turn it into an
-address. It is an implementation gap, not a cryptographic one.
+The signature is sound. With `d = 0` the relation `s * R == e * G (mod n)` holds,
+recovery returns the identity, and clients refuse to turn it into an address. It
+is an implementation gap, not a cryptographic one.
+
+This is a regression: obscuren opened ethereum/go-ethereum#248 in 2015 with
+exactly this failure ("may lead to full-scale DoS and/or blockchain forks"), it
+was fixed then by returning zero from recovery, and the behaviour was lost when
+the wrapper changed.
 
 ## Reproduce
 
     ./repro.sh
 
-The script builds stock geth, shows the rejection, applies `0001-infinity-sender.patch`,
+Builds stock geth at the pinned base commit, funds the zero-key address on a
+dev chain, shows the transaction rejected, applies `0001-infinity-sender.patch`,
 rebuilds, and shows the same transaction accepted and mined.
 
-## Patch
-
-`0001-infinity-sender.patch` makes `crypto.Ecrecover`, `crypto.SigToPub` and
-`types.Sender` return the infinity point as a valid result, with `X` and `Y` as
-non nil `big.Int` so that `PubkeyToAddress` does not panic. The recovered sender
-is the address above.
+The patch applies to `e20b3e9fa0fc833197f95a8962ccf48e5945c603`
+(sha256 of the patch file: see `SHA256SUMS`). The sample transaction is signed
+for chain id 1337, the dev chain, so it can be mined locally.
 
 Upstream: https://github.com/ethereum/go-ethereum/pull/36564
-ETC twin: https://github.com/etclabscore/core-geth/pull/724
+ETC twin: https://etclabscore/core-geth/pull/724
+EIP: https://github.com/ethereum/EIPs/issues/13040
