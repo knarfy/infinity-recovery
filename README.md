@@ -38,3 +38,18 @@ for chain id 1337, the dev chain, so it can be mined locally.
 Upstream: https://github.com/ethereum/go-ethereum/pull/36564
 ETC twin: https://etclabscore/core-geth/pull/724
 EIP: https://github.com/ethereum/EIPs/issues/13040
+
+## Observed output
+
+    == 2/4 geth de fabrica ==
+    -- SIN PARCHE: envio de la tx del infinito --
+    {"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"invalid sender: recovery failed"}}
+    {"jsonrpc":"2.0","id":1,"result":"0x8ac7230489e80000"}
+
+    == 4/4 mismo envio con el parche ==
+    -- CON PARCHE: envio de la tx del infinito --
+    {"jsonrpc":"2.0","id":1,"result":"0xc6eccfe4e1dae3f6ccf72b49cffc56d4847184efe0a8080f3683b64180178d0c"}
+    {"jsonrpc":"2.0","id":1,"result":"0x8ac70feb185db000"}
+
+The balance goes from 10 ETH to 10 ETH minus gas: the transfer is mined, the
+sender is the zero-key address, and the recipient is credited.
