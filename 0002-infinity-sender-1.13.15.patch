@@ -1,3 +1,60 @@
+diff --git a/crypto/infinity.go b/crypto/infinity.go
+new file mode 100644
+index 0000000..cd31910
+--- /dev/null
++++ b/crypto/infinity.go
+@@ -0,0 +1,51 @@
++package crypto
++
++import (
++	"crypto/ecdsa"
++	"math/big"
++
++	"github.com/btcsuite/btcd/btcec/v2"
++)
++
++// n y x(G) de secp256k1.
++var (
++	infN  = mustHex("FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFEBAAEDCE6AF48A03BBFD25E8CD0364141")
++	infXG = mustHex("79BE667EF9DCBBAC55A06295CE870B07029BFCDB2DCE28D959F2815B16F81798")
++)
++
++func mustHex(s string) *big.Int {
++	z, ok := new(big.Int).SetString(s, 16)
++	if !ok {
++		panic("hex invalido")
++	}
++	return z
++}
++
++// PubkeyCeroInfinito devuelve la clave publica (0,0) cuando la firma
++// corresponde al punto en el infinito, es decir cuando r == x(G) y
++// s*R == e*G (mod n). Con d = 0, R = +-G y s = +-e, de modo que la
++// recuperacion normal devuelve la identidad y los clientes la rechazan.
++func PubkeyCeroInfinito(hash, sig []byte) *ecdsa.PublicKey {
++	if len(sig) != 65 || len(hash) != 32 || sig[64] > 3 {
++		return nil
++	}
++	if new(big.Int).SetBytes(sig[:32]).Cmp(infXG) != 0 {
++		return nil
++	}
++	s := new(big.Int).SetBytes(sig[32:64])
++	if s.Sign() == 0 {
++		return nil
++	}
++	e := new(big.Int).SetBytes(hash)
++	e.Mod(e, infN)
++	d := new(big.Int).Sub(s, e)
++	d.Mod(d, infN)
++	if d.Sign() != 0 {
++		d.Add(s, e)
++		d.Mod(d, infN)
++		if d.Sign() != 0 {
++			return nil
++		}
++	}
++	return &ecdsa.PublicKey{Curve: btcec.S256(), X: new(big.Int), Y: new(big.Int)}
++}
 diff --git a/crypto/signature_cgo.go b/crypto/signature_cgo.go
 index 2339e52..abe51e3 100644
 --- a/crypto/signature_cgo.go
