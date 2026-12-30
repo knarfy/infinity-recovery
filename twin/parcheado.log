@@ -1,0 +1,147 @@
+INFO [12-30|23:46:00.538] Maximum peer count                       ETH=50 total=50
+INFO [12-30|23:46:00.541] Smartcard socket not found, disabling    err="stat /run/pcscd/pcscd.comm: no such file or directory"
+INFO [12-30|23:46:00.545] Set global gas cap                       cap=50,000,000
+INFO [12-30|23:46:00.546] Configured Ethereum protocol versions    capabilities=[68]
+INFO [12-30|23:46:00.546] Initializing the KZG library             backend=gokzg
+INFO [12-30|23:46:00.614] Using pebble as the backing database
+INFO [12-30|23:46:00.614] Allocated cache and file handles         database=/mnt/_insp_sdc3/valida2/np2/geth/chaindata cache=512.00MiB handles=262,144
+INFO [12-30|23:46:05.433] Opened ancient database                  database=/mnt/_insp_sdc3/valida2/np2/geth/chaindata/ancient/chain readonly=false
+INFO [12-30|23:46:05.434] State scheme set to already existing     scheme=hash
+INFO [12-30|23:46:05.434] Found stored genesis block               config="Chain ID:  61 (unknown)\nConsensus: Clique (proof-of-authority)\n\n_ Block-based Forks: []_ Time-based Forks: []_ TTD: <nil>"
+INFO [12-30|23:46:05.435] Found non-defaulty stored config, using it.
+INFO [12-30|23:46:05.435] 
+INFO [12-30|23:46:05.435] ---------------------------------------------------------------------------------------------------------------------------------------------------------
+INFO [12-30|23:46:05.436] Chain ID:  61 (unknown)
+INFO [12-30|23:46:05.436] Consensus: Clique (proof-of-authority)
+INFO [12-30|23:46:05.436] 
+INFO [12-30|23:46:05.436] _ Block-based Forks: []_ Time-based Forks: []_ TTD: <nil>
+INFO [12-30|23:46:05.436] ---------------------------------------------------------------------------------------------------------------------------------------------------------
+INFO [12-30|23:46:05.436] 
+INFO [12-30|23:46:05.436] Loaded most recent local block           number=0 hash=61353b..8b5969 td=1 age=57y9mo3w
+INFO [12-30|23:46:05.437] Importing blockchain                     file=chain.rlp
+INFO [12-30|23:46:06.453] Stored checkpoint snapshot to disk       number=0 hash=61353b..8b5969
+INFO [12-30|23:46:14.368] Imported new chain segment               number=5 hash=040519..af3a59 blocks=5 txs=0 mgas=0.000 elapsed=8.930s mgasps=0.000 age=4m41s    triedirty=0.00B
+INFO [12-30|23:46:23.261] Imported new chain segment               number=12 hash=ff0e22..2560f1 blocks=7 txs=0 mgas=0.000 elapsed=8.892s mgasps=0.000 age=4m33s    triedirty=0.00B
+INFO [12-30|23:46:31.556] Imported new chain segment               number=22 hash=eb9b49..8cb9ba blocks=10 txs=0 mgas=0.000 elapsed=8.295s mgasps=0.000 age=3m41s    triedirty=0.00B
+INFO [12-30|23:46:32.077] Imported new chain segment               number=23 hash=527ed1..d6aa2f blocks=1  txs=1 mgas=0.021 elapsed=520.467ms mgasps=0.040 age=3m37s    snapdiffs=88.00B triedirty=719.00B
+INFO [12-30|23:46:32.881] Writing cached state to disk             block=23 hash=527ed1..d6aa2f root=051fc4..50466c
+INFO [12-30|23:46:33.137] Persisted trie from memory database      nodes=3 size=407.00B time=255.853002ms gcnodes=0 gcsize=0.00B gctime=0s livenodes=0 livesize=0.00B
+INFO [12-30|23:46:33.137] Writing cached state to disk             block=22 hash=eb9b49..8cb9ba root=8285bb..210b67
+INFO [12-30|23:46:33.137] Persisted trie from memory database      nodes=0 size=0.00B   time="5.566µs"    gcnodes=0 gcsize=0.00B gctime=0s livenodes=0 livesize=0.00B
+INFO [12-30|23:46:33.137] Writing snapshot state to disk           root=8285bb..210b67
+INFO [12-30|23:46:33.137] Persisted trie from memory database      nodes=0 size=0.00B   time="1.662µs"    gcnodes=0 gcsize=0.00B gctime=0s livenodes=0 livesize=0.00B
+INFO [12-30|23:46:33.137] Blockchain stopped
+Import done in 27.700823407s.
+
+      |                     |       |       |   ingested   |     moved    |    written   |       |    amp
+level | tables  size val-bl | score |   in  | tables  size | tables  size | tables  size |  read |   r   w
+------+---------------------+-------+-------+--------------+--------------+--------------+-------+---------
+    0 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    1 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    2 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    3 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    4 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    5 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    6 |     1  1.7KB     0B |     - |    0B |     0     0B |     0     0B |     0     0B |    0B |   1  0.0
+total |     1  1.7KB     0B |     - |  25KB |     0     0B |     0     0B |     0   25KB |    0B |   1  1.0
+-----------------------------------------------------------------------------------------------------------
+WAL: 1 files (25KB)  in: 24KB  written: 25KB (2% overhead)
+Flushes: 0
+Compactions: 0  estimated debt: 0B  in progress: 0 (0B)
+             default: 0  delete: 0  elision: 0  move: 0  read: 0  rewrite: 0  multi-level: 0
+MemTables: 1 (256KB)  zombie: 0 (0B)
+Zombie tables: 0 (0B)
+Block cache: 3 entries (2.7KB)  hit rate: 97.2%
+Table cache: 1 entries (800B)  hit rate: 98.6%
+Secondary cache: 0 entries (0B)  hit rate: 0.0%
+Snapshots: 0  earliest seq num: 0
+Table iters: 0
+Filter utility: 0.0%
+Ingestions: 0  as flushable: 0 (0B in 0 tables)
+
+      |                     |       |       |   ingested   |     moved    |    written   |       |    amp
+level | tables  size val-bl | score |   in  | tables  size | tables  size | tables  size |  read |   r   w
+------+---------------------+-------+-------+--------------+--------------+--------------+-------+---------
+    0 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    1 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    2 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    3 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    4 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    5 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    6 |     1  1.7KB     0B |     - |    0B |     0     0B |     0     0B |     0     0B |    0B |   1  0.0
+total |     1  1.7KB     0B |     - |  25KB |     0     0B |     0     0B |     0   25KB |    0B |   1  1.0
+-----------------------------------------------------------------------------------------------------------
+WAL: 1 files (25KB)  in: 24KB  written: 25KB (2% overhead)
+Flushes: 0
+Compactions: 0  estimated debt: 0B  in progress: 0 (0B)
+             default: 0  delete: 0  elision: 0  move: 0  read: 0  rewrite: 0  multi-level: 0
+MemTables: 1 (256KB)  zombie: 0 (0B)
+Zombie tables: 0 (0B)
+Block cache: 3 entries (2.7KB)  hit rate: 97.2%
+Table cache: 1 entries (800B)  hit rate: 98.6%
+Secondary cache: 0 entries (0B)  hit rate: 0.0%
+Snapshots: 0  earliest seq num: 0
+Table iters: 0
+Filter utility: 0.0%
+Ingestions: 0  as flushable: 0 (0B in 0 tables)
+
+Object memory: 9.718 MB current, 9.433 MB peak
+System memory: 34.963 MB current, 34.963 MB peak
+Allocations:   0.323 million
+GC pause:      21.39047ms
+
+Compacting entire database...
+Compaction done in 1.803868704s.
+
+      |                     |       |       |   ingested   |     moved    |    written   |       |    amp
+level | tables  size val-bl | score |   in  | tables  size | tables  size | tables  size |  read |   r   w
+------+---------------------+-------+-------+--------------+--------------+--------------+-------+---------
+    0 |     0     0B     0B |  0.00 |  25KB |     0     0B |     0     0B |     1  9.1KB |    0B |   0  0.4
+    1 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    2 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    3 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    4 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    5 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    6 |     1  9.6KB     0B |     - | 9.1KB |     0     0B |     0     0B |     1  9.6KB |  11KB |   1  1.0
+total |     1  9.6KB     0B |     - |  50KB |     0     0B |     0     0B |     2   68KB |  11KB |   1  1.4
+-----------------------------------------------------------------------------------------------------------
+WAL: 1 files (25KB)  in: 24KB  written: 50KB (104% overhead)
+Flushes: 1
+Compactions: 1  estimated debt: 0B  in progress: 0 (0B)
+             default: 1  delete: 0  elision: 0  move: 0  read: 0  rewrite: 0  multi-level: 0
+MemTables: 1 (256KB)  zombie: 1 (256KB)
+Zombie tables: 0 (0B)
+Block cache: 0 entries (0B)  hit rate: 91.6%
+Table cache: 0 entries (0B)  hit rate: 97.3%
+Secondary cache: 0 entries (0B)  hit rate: 0.0%
+Snapshots: 0  earliest seq num: 0
+Table iters: 0
+Filter utility: 0.0%
+Ingestions: 0  as flushable: 0 (0B in 0 tables)
+
+      |                     |       |       |   ingested   |     moved    |    written   |       |    amp
+level | tables  size val-bl | score |   in  | tables  size | tables  size | tables  size |  read |   r   w
+------+---------------------+-------+-------+--------------+--------------+--------------+-------+---------
+    0 |     0     0B     0B |  0.00 |  25KB |     0     0B |     0     0B |     1  9.1KB |    0B |   0  0.4
+    1 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    2 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    3 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    4 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    5 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    6 |     1  9.6KB     0B |     - | 9.1KB |     0     0B |     0     0B |     1  9.6KB |  11KB |   1  1.0
+total |     1  9.6KB     0B |     - |  50KB |     0     0B |     0     0B |     2   68KB |  11KB |   1  1.4
+-----------------------------------------------------------------------------------------------------------
+WAL: 1 files (25KB)  in: 24KB  written: 50KB (104% overhead)
+Flushes: 1
+Compactions: 1  estimated debt: 0B  in progress: 0 (0B)
+             default: 1  delete: 0  elision: 0  move: 0  read: 0  rewrite: 0  multi-level: 0
+MemTables: 1 (256KB)  zombie: 1 (256KB)
+Zombie tables: 0 (0B)
+Block cache: 0 entries (0B)  hit rate: 91.6%
+Table cache: 0 entries (0B)  hit rate: 97.3%
+Secondary cache: 0 entries (0B)  hit rate: 0.0%
+Snapshots: 0  earliest seq num: 0
+Table iters: 0
+Filter utility: 0.0%
+Ingestions: 0  as flushable: 0 (0B in 0 tables)
+

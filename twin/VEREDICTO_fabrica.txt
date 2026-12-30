@@ -1,0 +1,6 @@
+INFO [12-30|23:45:24.874] Imported new chain segment               number=10 hash=c2632d..b94d30 blocks=4 txs=0 mgas=0.000 elapsed=9.825s  mgasps=0.000 age=3m38s    triedirty=0.00B
+INFO [12-30|23:45:33.478] Imported new chain segment               number=14 hash=d2def4..625756 blocks=4 txs=0 mgas=0.000 elapsed=8.603s  mgasps=0.000 age=3m37s    triedirty=0.00B
+INFO [12-30|23:45:44.145] Imported new chain segment               number=18 hash=491303..f91fa0 blocks=4 txs=0 mgas=0.000 elapsed=10.667s mgasps=0.000 age=3m35s    triedirty=0.00B
+Error: could not apply tx 0 [0x94a075a5163561ee91cc254c20ef7dc716c9db0d42098dfca9189b78a8ac63db]: recovery failed
+ERROR[12-30|23:45:51.241] Import error                             err="invalid block 23: could not apply tx 0 [0x94a075a5163561ee91cc254c20ef7dc716c9db0d42098dfca9189b78a8ac63db]: recovery failed"
+invalid block 23: could not apply tx 0 [0x94a075a5163561ee91cc254c20ef7dc716c9db0d42098dfca9189b78a8ac63db]: recovery failed

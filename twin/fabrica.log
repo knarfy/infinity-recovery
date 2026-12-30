@@ -1,0 +1,174 @@
+INFO [12-30|23:44:27.137] Maximum peer count                       ETH=50 total=50
+INFO [12-30|23:44:27.141] Smartcard socket not found, disabling    err="stat /run/pcscd/pcscd.comm: no such file or directory"
+INFO [12-30|23:44:27.144] Set global gas cap                       cap=50,000,000
+INFO [12-30|23:44:27.144] Initializing the KZG library             backend=gokzg
+INFO [12-30|23:44:27.221] Using pebble as the backing database
+INFO [12-30|23:44:27.221] Allocated cache and file handles         database=/mnt/_insp_sdc3/valida2/ns/geth/chaindata cache=512.00MiB handles=262,144
+INFO [12-30|23:44:56.548] Opened ancient database                  database=/mnt/_insp_sdc3/valida2/ns/geth/chaindata/ancient/chain readonly=false
+INFO [12-30|23:44:56.549] State scheme set to already existing     scheme=hash
+INFO [12-30|23:44:56.549] 
+INFO [12-30|23:44:56.549] ---------------------------------------------------------------------------------------------------------------------------------------------------------
+INFO [12-30|23:44:56.549] Chain ID:  61 (unknown)
+INFO [12-30|23:44:56.549] Consensus: Clique (proof-of-authority)
+INFO [12-30|23:44:56.549] 
+INFO [12-30|23:44:56.549] Pre-Merge hard forks (block based):
+INFO [12-30|23:44:56.549]  - Homestead:                   #0        (https://github.com/ethereum/execution-specs/blob/master/network-upgrades/mainnet-upgrades/homestead.md)
+INFO [12-30|23:44:56.549]  - Tangerine Whistle (EIP 150): #0        (https://github.com/ethereum/execution-specs/blob/master/network-upgrades/mainnet-upgrades/tangerine-whistle.md)
+INFO [12-30|23:44:56.549]  - Spurious Dragon/1 (EIP 155): #0        (https://github.com/ethereum/execution-specs/blob/master/network-upgrades/mainnet-upgrades/spurious-dragon.md)
+INFO [12-30|23:44:56.549]  - Spurious Dragon/2 (EIP 158): #0        (https://github.com/ethereum/execution-specs/blob/master/network-upgrades/mainnet-upgrades/spurious-dragon.md)
+INFO [12-30|23:44:56.549]  - Byzantium:                   #0        (https://github.com/ethereum/execution-specs/blob/master/network-upgrades/mainnet-upgrades/byzantium.md)
+INFO [12-30|23:44:56.549]  - Constantinople:              #0        (https://github.com/ethereum/execution-specs/blob/master/network-upgrades/mainnet-upgrades/constantinople.md)
+INFO [12-30|23:44:56.549]  - Petersburg:                  #0        (https://github.com/ethereum/execution-specs/blob/master/network-upgrades/mainnet-upgrades/petersburg.md)
+INFO [12-30|23:44:56.549]  - Istanbul:                    #0        (https://github.com/ethereum/execution-specs/blob/master/network-upgrades/mainnet-upgrades/istanbul.md)
+INFO [12-30|23:44:56.549]  - Berlin:                      #0        (https://github.com/ethereum/execution-specs/blob/master/network-upgrades/mainnet-upgrades/berlin.md)
+INFO [12-30|23:44:56.549]  - London:                      #0        (https://github.com/ethereum/execution-specs/blob/master/network-upgrades/mainnet-upgrades/london.md)
+INFO [12-30|23:44:56.549] 
+INFO [12-30|23:44:56.549] The Merge is not yet available for this network!
+INFO [12-30|23:44:56.549]  - Hard-fork specification: https://github.com/ethereum/execution-specs/blob/master/network-upgrades/mainnet-upgrades/paris.md
+INFO [12-30|23:44:56.549] 
+INFO [12-30|23:44:56.549] Post-Merge hard forks (timestamp based):
+INFO [12-30|23:44:56.549] 
+INFO [12-30|23:44:56.549] ---------------------------------------------------------------------------------------------------------------------------------------------------------
+INFO [12-30|23:44:56.549] 
+INFO [12-30|23:44:56.550] Loaded most recent local block           number=0 hash=61353b..8b5969 td=1 age=57y9mo3w
+INFO [12-30|23:44:56.550] Importing blockchain                     file=chain.rlp
+INFO [12-30|23:44:57.481] Stored checkpoint snapshot to disk       number=0 hash=61353b..8b5969
+INFO [12-30|23:45:05.009] Imported new chain segment               number=2 hash=1646ce..9ba70d blocks=2 txs=0 mgas=0.000 elapsed=8.458s mgasps=0.000 age=3m41s    triedirty=0.00B
+INFO [12-30|23:45:15.049] Imported new chain segment               number=6 hash=545bbc..3b787e blocks=4 txs=0 mgas=0.000 elapsed=10.039s mgasps=0.000 age=3m40s    triedirty=0.00B
+INFO [12-30|23:45:24.874] Imported new chain segment               number=10 hash=c2632d..b94d30 blocks=4 txs=0 mgas=0.000 elapsed=9.825s  mgasps=0.000 age=3m38s    triedirty=0.00B
+INFO [12-30|23:45:33.478] Imported new chain segment               number=14 hash=d2def4..625756 blocks=4 txs=0 mgas=0.000 elapsed=8.603s  mgasps=0.000 age=3m37s    triedirty=0.00B
+INFO [12-30|23:45:44.145] Imported new chain segment               number=18 hash=491303..f91fa0 blocks=4 txs=0 mgas=0.000 elapsed=10.667s mgasps=0.000 age=3m35s    triedirty=0.00B
+WARN [12-30|23:45:50.679] Failed to load old bad blocks            error="pebble: not found"
+ERROR[12-30|23:45:51.240] 
+########## BAD BLOCK #########
+Block: 23 (0x527ed1016b3178d68ff656f2c33220b717f59d850d0c6e3694f2ec713cd6aa2f)
+Error: could not apply tx 0 [0x94a075a5163561ee91cc254c20ef7dc716c9db0d42098dfca9189b78a8ac63db]: recovery failed
+Platform: geth (devel) go1.21.6 amd64 linux
+VCS: c5ba367e-20240417
+Chain config: &params.ChainConfig{ChainID:61, HomesteadBlock:0, DAOForkBlock:<nil>, DAOForkSupport:false, EIP150Block:0, EIP155Block:0, EIP158Block:0, ByzantiumBlock:0, ConstantinopleBlock:0, PetersburgBlock:0, IstanbulBlock:0, MuirGlacierBlock:<nil>, BerlinBlock:0, LondonBlock:0, ArrowGlacierBlock:<nil>, GrayGlacierBlock:<nil>, MergeNetsplitBlock:<nil>, ShanghaiTime:(*uint64)(nil), CancunTime:(*uint64)(nil), PragueTime:(*uint64)(nil), VerkleTime:(*uint64)(nil), TerminalTotalDifficulty:<nil>, TerminalTotalDifficultyPassed:false, Ethash:(*params.EthashConfig)(nil), Clique:(*params.CliqueConfig)(0xc0006c3790)}
+Receipts: 
+##############################
+
+ERROR[12-30|23:45:51.241] Import error                             err="invalid block 23: could not apply tx 0 [0x94a075a5163561ee91cc254c20ef7dc716c9db0d42098dfca9189b78a8ac63db]: recovery failed"
+INFO [12-30|23:45:52.430] Writing cached state to disk             block=22 hash=eb9b49..8cb9ba root=8285bb..210b67
+INFO [12-30|23:45:52.430] Persisted trie from memory database      nodes=0 size=0.00B time="5.594µs" gcnodes=0 gcsize=0.00B gctime=0s livenodes=0 livesize=0.00B
+INFO [12-30|23:45:52.430] Writing cached state to disk             block=21 hash=7f2605..750eaf root=8285bb..210b67
+INFO [12-30|23:45:52.430] Persisted trie from memory database      nodes=0 size=0.00B time="1.763µs" gcnodes=0 gcsize=0.00B gctime=0s livenodes=0 livesize=0.00B
+INFO [12-30|23:45:52.430] Writing snapshot state to disk           root=8285bb..210b67
+INFO [12-30|23:45:52.430] Persisted trie from memory database      nodes=0 size=0.00B time="16.229µs" gcnodes=0 gcsize=0.00B gctime=0s livenodes=0 livesize=0.00B
+INFO [12-30|23:45:52.430] Blockchain stopped
+Import done in 55.880326986s.
+
+      |                     |       |       |   ingested   |     moved    |    written   |       |    amp
+level | tables  size val-bl | score |   in  | tables  size | tables  size | tables  size |  read |   r   w
+------+---------------------+-------+-------+--------------+--------------+--------------+-------+---------
+    0 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    1 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    2 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    3 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    4 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    5 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    6 |     1  1.7KB     0B |     - |    0B |     0     0B |     0     0B |     0     0B |    0B |   1  0.0
+total |     1  1.7KB     0B |     - |  24KB |     0     0B |     0     0B |     0   24KB |    0B |   1  1.0
+-----------------------------------------------------------------------------------------------------------
+WAL: 1 files (24KB)  in: 23KB  written: 24KB (2% overhead)
+Flushes: 0
+Compactions: 0  estimated debt: 0B  in progress: 0 (0B)
+             default: 0  delete: 0  elision: 0  move: 0  read: 0  rewrite: 0  multi-level: 0
+MemTables: 1 (256KB)  zombie: 0 (0B)
+Zombie tables: 0 (0B)
+Block cache: 3 entries (2.4KB)  hit rate: 97.2%
+Table cache: 1 entries (800B)  hit rate: 98.6%
+Secondary cache: 0 entries (0B)  hit rate: 0.0%
+Snapshots: 0  earliest seq num: 0
+Table iters: 0
+Filter utility: 0.0%
+Ingestions: 0  as flushable: 0 (0B in 0 tables)
+
+      |                     |       |       |   ingested   |     moved    |    written   |       |    amp
+level | tables  size val-bl | score |   in  | tables  size | tables  size | tables  size |  read |   r   w
+------+---------------------+-------+-------+--------------+--------------+--------------+-------+---------
+    0 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    1 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    2 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    3 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    4 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    5 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    6 |     1  1.7KB     0B |     - |    0B |     0     0B |     0     0B |     0     0B |    0B |   1  0.0
+total |     1  1.7KB     0B |     - |  24KB |     0     0B |     0     0B |     0   24KB |    0B |   1  1.0
+-----------------------------------------------------------------------------------------------------------
+WAL: 1 files (24KB)  in: 23KB  written: 24KB (2% overhead)
+Flushes: 0
+Compactions: 0  estimated debt: 0B  in progress: 0 (0B)
+             default: 0  delete: 0  elision: 0  move: 0  read: 0  rewrite: 0  multi-level: 0
+MemTables: 1 (256KB)  zombie: 0 (0B)
+Zombie tables: 0 (0B)
+Block cache: 3 entries (2.4KB)  hit rate: 97.2%
+Table cache: 1 entries (800B)  hit rate: 98.6%
+Secondary cache: 0 entries (0B)  hit rate: 0.0%
+Snapshots: 0  earliest seq num: 0
+Table iters: 0
+Filter utility: 0.0%
+Ingestions: 0  as flushable: 0 (0B in 0 tables)
+
+Object memory: 6.159 MB current, 6.026 MB peak
+System memory: 23.599 MB current, 23.599 MB peak
+Allocations:   0.223 million
+GC pause:      1.340318ms
+
+Compacting entire database...
+Compaction done in 6.514794683s.
+
+      |                     |       |       |   ingested   |     moved    |    written   |       |    amp
+level | tables  size val-bl | score |   in  | tables  size | tables  size | tables  size |  read |   r   w
+------+---------------------+-------+-------+--------------+--------------+--------------+-------+---------
+    0 |     0     0B     0B |  0.00 |  24KB |     0     0B |     0     0B |     1  8.5KB |    0B |   0  0.4
+    1 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    2 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    3 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    4 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    5 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    6 |     1  9.0KB     0B |     - | 8.5KB |     0     0B |     0     0B |     1  9.0KB |  10KB |   1  1.1
+total |     1  9.0KB     0B |     - |  48KB |     0     0B |     0     0B |     2   65KB |  10KB |   1  1.4
+-----------------------------------------------------------------------------------------------------------
+WAL: 1 files (24KB)  in: 23KB  written: 48KB (104% overhead)
+Flushes: 1
+Compactions: 1  estimated debt: 0B  in progress: 0 (0B)
+             default: 1  delete: 0  elision: 0  move: 0  read: 0  rewrite: 0  multi-level: 0
+MemTables: 1 (256KB)  zombie: 1 (256KB)
+Zombie tables: 0 (0B)
+Block cache: 0 entries (0B)  hit rate: 91.2%
+Table cache: 0 entries (0B)  hit rate: 97.4%
+Secondary cache: 0 entries (0B)  hit rate: 0.0%
+Snapshots: 0  earliest seq num: 0
+Table iters: 0
+Filter utility: 0.0%
+Ingestions: 0  as flushable: 0 (0B in 0 tables)
+
+      |                     |       |       |   ingested   |     moved    |    written   |       |    amp
+level | tables  size val-bl | score |   in  | tables  size | tables  size | tables  size |  read |   r   w
+------+---------------------+-------+-------+--------------+--------------+--------------+-------+---------
+    0 |     0     0B     0B |  0.00 |  24KB |     0     0B |     0     0B |     1  8.5KB |    0B |   0  0.4
+    1 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    2 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    3 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    4 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    5 |     0     0B     0B |  0.00 |    0B |     0     0B |     0     0B |     0     0B |    0B |   0  0.0
+    6 |     1  9.0KB     0B |     - | 8.5KB |     0     0B |     0     0B |     1  9.0KB |  10KB |   1  1.1
+total |     1  9.0KB     0B |     - |  48KB |     0     0B |     0     0B |     2   65KB |  10KB |   1  1.4
+-----------------------------------------------------------------------------------------------------------
+WAL: 1 files (24KB)  in: 23KB  written: 48KB (104% overhead)
+Flushes: 1
+Compactions: 1  estimated debt: 0B  in progress: 0 (0B)
+             default: 1  delete: 0  elision: 0  move: 0  read: 0  rewrite: 0  multi-level: 0
+MemTables: 1 (256KB)  zombie: 1 (256KB)
+Zombie tables: 0 (0B)
+Block cache: 0 entries (0B)  hit rate: 91.2%
+Table cache: 0 entries (0B)  hit rate: 97.4%
+Secondary cache: 0 entries (0B)  hit rate: 0.0%
+Snapshots: 0  earliest seq num: 0
+Table iters: 0
+Filter utility: 0.0%
+Ingestions: 0  as flushable: 0 (0B in 0 tables)
+
+invalid block 23: could not apply tx 0 [0x94a075a5163561ee91cc254c20ef7dc716c9db0d42098dfca9189b78a8ac63db]: recovery failed

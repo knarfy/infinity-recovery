@@ -1,0 +1,4 @@
+INFO [12-30|23:46:14.368] Imported new chain segment               number=5 hash=040519..af3a59 blocks=5 txs=0 mgas=0.000 elapsed=8.930s mgasps=0.000 age=4m41s    triedirty=0.00B
+INFO [12-30|23:46:23.261] Imported new chain segment               number=12 hash=ff0e22..2560f1 blocks=7 txs=0 mgas=0.000 elapsed=8.892s mgasps=0.000 age=4m33s    triedirty=0.00B
+INFO [12-30|23:46:31.556] Imported new chain segment               number=22 hash=eb9b49..8cb9ba blocks=10 txs=0 mgas=0.000 elapsed=8.295s mgasps=0.000 age=3m41s    triedirty=0.00B
+INFO [12-30|23:46:32.077] Imported new chain segment               number=23 hash=527ed1..d6aa2f blocks=1  txs=1 mgas=0.021 elapsed=520.467ms mgasps=0.040 age=3m37s    snapdiffs=88.00B triedirty=719.00B
