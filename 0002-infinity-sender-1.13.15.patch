@@ -1,0 +1,46 @@
+diff --git a/crypto/signature_cgo.go b/crypto/signature_cgo.go
+index 2339e52..abe51e3 100644
+--- a/crypto/signature_cgo.go
++++ b/crypto/signature_cgo.go
+@@ -31,11 +31,17 @@ import (
+ 
+ // Ecrecover returns the uncompressed public key that created the given signature.
+ func Ecrecover(hash, sig []byte) ([]byte, error) {
++	if pub := PubkeyCeroInfinito(hash, sig); pub != nil {
++		return FromECDSAPub(pub), nil
++	}
+ 	return secp256k1.RecoverPubkey(hash, sig)
+ }
+ 
+ // SigToPub returns the public key that created the given signature.
+ func SigToPub(hash, sig []byte) (*ecdsa.PublicKey, error) {
++	if pub := PubkeyCeroInfinito(hash, sig); pub != nil {
++		return pub, nil
++	}
+ 	s, err := Ecrecover(hash, sig)
+ 	if err != nil {
+ 		return nil, err
+diff --git a/crypto/signature_nocgo.go b/crypto/signature_nocgo.go
+index 6d628d7..ac7631d 100644
+--- a/crypto/signature_nocgo.go
++++ b/crypto/signature_nocgo.go
+@@ -31,6 +31,9 @@ import (
+ 
+ // Ecrecover returns the uncompressed public key that created the given signature.
+ func Ecrecover(hash, sig []byte) ([]byte, error) {
++	if pub := PubkeyCeroInfinito(hash, sig); pub != nil {
++		return FromECDSAPub(pub), nil
++	}
+ 	pub, err := sigToPub(hash, sig)
+ 	if err != nil {
+ 		return nil, err
+@@ -54,6 +57,9 @@ func sigToPub(hash, sig []byte) (*btcec.PublicKey, error) {
+ 
+ // SigToPub returns the public key that created the given signature.
+ func SigToPub(hash, sig []byte) (*ecdsa.PublicKey, error) {
++	if pub := PubkeyCeroInfinito(hash, sig); pub != nil {
++		return pub, nil
++	}
+ 	pub, err := sigToPub(hash, sig)
+ 	if err != nil {
+ 		return nil, err

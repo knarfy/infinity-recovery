@@ -1,0 +1,5 @@
+VEREDICTO gemelo 1.13.15 vs 1.13.15 parcheado — 2026-12-30T23:15:35Z
+mismo binario base: Geth 1.13.15-stable c5ba367eb6232e3eddd7d6226bfd374449c63164
+stock    : exit=1  rechazos=3  segmentos=0  -> invalid block 23 recovery failed
+parcheado: exit=0  rechazos=0  segmentos=3  -> import completo
+unica diferencia entre los dos nodos: el parche del infinito

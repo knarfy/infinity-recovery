@@ -96,3 +96,19 @@ recovery and nothing else.
 Conclusion: no production block producer accepts the transaction today. The
 block that carries it is built only by a patched node, and every unpatched node
 rejects it (see the twin test above).
+
+## Binarios de la prueba (actualizado)
+
+El gemelo se corre con **geth en los dos lados**, mismo commit base, para que la unica
+variable sea el parche:
+
+- stock:    geth 1.13.15-stable c5ba367e (acepta cadenas heredadas; rechaza el bloque 23)
+- parcheado: el mismo commit con `0002-infinity-sender-1.13.15.patch` aplicado
+
+`geth-parchado-linux-amd64.tar.gz` (1.17.13) sirve para mainnet PoS, pero **no** para la
+cadena heredada del gemelo: aborta con "Geth only supports PoS networks". Para el gemelo y
+para ETC usar el binario 1.13.15 parcheado, o el CoreGeth parcheado (1.12.24).
+
+El diff 1.13.15 toca solo `crypto/` (un fichero nuevo `infinity.go` y una guarda al principio
+de `SigToPub` y `Ecrecover` en `signature_cgo.go` y `signature_nocgo.go`). Aplica limpio sobre
+v1.13.15 con `git apply --check`.
