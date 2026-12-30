@@ -70,3 +70,29 @@ that every unpatched node rejects. Adoption is not a convenience, it is
 required. Reproduce it with: ./twin_test.sh <stock-geth> <patched-geth>
 The chain is twin/chain.rlp (24 blocks, block 23 carries the tx); the raw logs
 are twin/fabrica.log and twin/parcheado.log.
+
+## Builder sweep (2026-12-30 23:5x UTC)
+
+Every endpoint was probed twice with the same bundle body: once with the
+point-at-infinity transaction, once with a normal control transaction signed by
+the destination key. The control always succeeds, so the failure is the sender
+recovery and nothing else.
+
+- rpc.titanbuilder.xyz: control returns a bundleHash. Ours:
+  signature verification error: malformed signature
+- rpc.beaverbuild.org: control returns a bundleHash. Ours:
+  HTTP 400 Unable to decode a tx in your bundle
+- rpc.titanbuilder.xyz eth_sendRawTransaction: ours returns null, but so does a
+  tx with a corrupted r. The call only decodes RLP and hashes, it does not
+  recover the sender, so a null there is not acceptance.
+- Public RPCs: all reject with the sender-recovery family of errors
+  (invalid sender: recovered pubkey is the point at infinity, failed to extract
+  sender, invalid transaction signature, couldn't get address from rawTx,
+  recovering sender from signature).
+- No DNS answer for rsync-builder.xyz, builder0x69.io, rpc.f429.io,
+  rpc.quilt.tech, eth.blocksmith.xyz from the local resolver, 8.8.8.8 or DoH.
+  rpc.agnostic.xyz answers on port 80 only and returns an empty body.
+
+Conclusion: no production block producer accepts the transaction today. The
+block that carries it is built only by a patched node, and every unpatched node
+rejects it (see the twin test above).
